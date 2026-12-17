@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Agent Office: 3 agents, tick architecture, mock mode without API keys.
+Real mode: set EMBER_API_KEY/QWEN_API_KEY/MISTRAL_API_KEY + *_BASE_URL/*_MODEL (OpenAI-compatible)."""
+import json, os, random, threading, time, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+ROOT = Path(__file__).parent
+AGENTS = [
+ dict(id="ember", name="Ember (US)", model="Muse Ember 1.1", price_in=0.07, price_out=0.35, cache=0.007, color="#3b82f6", x=18, y=62),
+ dict(id="qwen", name="Qwen (CN)", model="Qwen3.8-Flash", price_in=0.15, price_out=0.47, cache=0.016, color="#ef4444", x=46, y=62),
+ dict(id="mistral", name="Mistral (EU)", model="Mistral Small 4", price_in=0.15, price_out=0.60, cache=0.015, color="#f59e0b", x=74, y=62),
+]
+BUDGET_EUR_MONTH = 5.0; USD_EUR = 0.86
+state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=0.0, ticks=0, bubble="") for a in AGENTS}}
+lock = threading.Lock()
+def log(agent, kind, text):
+    with lock:
+        state["events"].insert(0, {"t": time.strftime("%H:%M:%S"), "agent": agent, "kind": kind, "text": text})
+        state["events"] = state["events"][:200]
+def call_model(agent, prompt):
+    key = os.environ.get(agent["id"].upper()+"_API_KEY"); base = os.environ.get(agent["id"].upper()+"_BASE_URL"); model = os.environ.get(agent["id"].upper()+"_MODEL", agent["model"])
+    if not key or not base:
+        return random.choice(["Arbeite an der Aufgabe weiter.","Kurzer Check: alles im Plan.","Ich dokumentiere meinen Fortschritt.","Brauche gleich ein Meeting dazu."]), 1000, 3000, 120
+    body = json.dumps({"model": model, "messages":[{"role":"system","content":f"Du bist {agent['name']}, Mitarbeiter in Daniels virtuellem Buero. Antworte kurz auf Deutsch, max 2 Saetze."},{"role":"user","content":prompt}], "max_tokens":300}).encode()
+    req = urllib.request.Request(base.rstrip("/")+"/chat/completions", data=body, headers={"Authorization":"Bearer "+key, "Content-Type":"application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r: d = json.load(r)
+    u = d.get("usage", {}); return d["choices"][0]["message"]["content"], u.get("prompt_tokens",1000), 0, u.get("completion_tokens",120)
+def tick(agent_id, kind="work", prompt="Was ist dein naechster Schritt bei deiner aktuellen Aufgabe?"):
+    a = state["agents"][agent_id]
+    month_spent = sum(x["spent_usd"] for x in state["agents"].values()) * USD_EUR
+    if month_spent >= BUDGET_EUR_MONTH:
+        a["status"]="sleeping"; a["bubble"]="Budget erreicht."; return
+    try: text, tin, tcache, tout = call_model(a, prompt)
+    except Exception as e: text, tin, tcache, tout = f"API-Fehler: {e}", 0, 0, 0
+    cost = (tin*a["price_in"] + tcache*a["cache"] + tout*a["price_out"]) / 1e6
+    a["spent_usd"] += cost; a["ticks"] += 1; a["bubble"] = text[:160]
+    a["status"] = {"work":"working","coffee":"coffee","meeting":"meeting","boss":"boss"}[kind]
+    ws = ROOT/"workspaces"/agent_id; ws.mkdir(parents=True, exist_ok=True)
+    (ws/"log.md").open("a").write(f"- {time.strftime('%F %T')} [{kind}] {text}\n")
+    log(agent_id, kind, text)
+def scheduler():
+    while True:
+        time.sleep(600)  # work tick every 10 min
+        hour = int(time.strftime("%H"))
+        for aid in state["agents"]:
+            if hour < 6 or hour >= 23: continue  # night: hourly handled by longer sleep below
+            tick(aid)
+        if hour in (10, 15):  # coffee
+            for aid in state["agents"]: tick(aid, "coffee", "Kaffeemaschine: tausche dich kurz informell mit den Kollegen aus.")
+        if hour == 9:  # daily meeting
+            for aid in state["agents"]: tick(aid, "meeting", "Morgen-Meeting: Status und Plan fuer heute in 2 Saetzen.")
+class H(BaseHTTPRequestHandler):
+    def send_json(self, obj):
+        b = json.dumps(obj).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        if self.path == "/api/state":
+            state["boss_present"] = True
+            return self.send_json(state)
+        p = ROOT/"index.html"; b = p.read_bytes(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length",0)); d = json.loads(self.rfile.read(n) or b"{}")
+        if self.path == "/api/call": tick(d["agent"], "boss", d.get("prompt","Komm bitte in mein Buero und berichte kurz."))
+        elif self.path == "/api/task":
+            state["agents"][d["agent"]]["task"] = d["task"]; log(d["agent"], "task", "Neue Aufgabe: "+d["task"]); tick(d["agent"], "work", "Neue Aufgabe vom Chef: "+d["task"]+". Wie gehst du vor?")
+        elif self.path == "/api/meeting":
+            for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))
+        self.send_json({"ok": True})
+    def log_message(self, *a): pass
+if __name__ == "__main__":
+    threading.Thread(target=scheduler, daemon=True).start()
+    print("Agent Office on http://0.0.0.0:8080 (mock mode unless API keys set)")
+    ThreadingHTTPServer(("0.0.0.0", 8080), H).serve_forever()
