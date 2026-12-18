@@ -60,8 +60,8 @@ async function approvals(){if(document.activeElement&&document.activeElement.id.
 document.getElementById('approvals').innerHTML=pend.length?pend.map(a=>`<p><b>${a.title.replace(/</g,'&lt;')}</b><br><span class="muted">${a.detail.replace(/</g,'&lt;')}</span><br>
 <button onclick="decide(${a.id},'approve')" style="padding:10px 16px;margin:6px 6px 0 0;border-radius:10px;border:0;background:#16a34a;color:white;font-size:15px">✅ Freigeben</button>
 <button onclick="decide(${a.id},'reject')" style="padding:10px 16px;margin-top:6px;border-radius:10px;border:0;background:#dc2626;color:white;font-size:15px">❌ Ablehnen</button>
-<br><input id="ans-${a.id}" placeholder="1-Zeilen-Antwort, z.B. no / never / erst morgen" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:15px"></p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
-async function decide(id,action){const i=document.getElementById('ans-'+id);let answer=i?i.value.trim():'';if(action==='reject'&&!answer){answer=(prompt('1-Zeilen-Antwort: no / never / erst morgen …')||'').trim();}await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,answer})});approvals();}
+<br>${(a.options||['no','never','erst morgen']).map(o=>`<button onclick="decide(${a.id},'reject','${o.replace(/'/g,'')}')" style="padding:10px 14px;margin:8px 6px 0 0;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#e8ecf8;font-size:15px">${o}</button>`).join('')}</p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
+async function decide(id,action,answer=''){await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,answer})});approvals();}
 messages();approvals();setInterval(()=>{messages();approvals();},30000);
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
