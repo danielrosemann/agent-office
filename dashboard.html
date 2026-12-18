@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kampagnen-Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,sans-serif;padding:18px}
+h1{font-size:28px;margin:0}.sub{color:#93a0c2;margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:#141b33;border:1px solid #26315c;border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px}.big{font-size:42px;font-weight:800}
+.ok{color:#4ade80}.warn{color:#fbbf24}.ice{color:#7dd3fc}.muted{color:#93a0c2}
+ul{margin:0;padding-left:18px;line-height:1.55}.clock{float:right;text-align:right}
+a{color:#93c5fd}
+</style></head><body>
+<div class="clock"><div class="big" id="clock">--:--</div><div class="muted" id="date"></div></div>
+<h1>🏢 Kampagnen-Dashboard</h1><p class="sub">Daniel &amp; Muse · Stand <span id="stand">18.12.2026</span> · <a href="/">← Agenten-Büro</a></p>
+<div class="grid">
+<div class="card"><h2>✅ Kampagne 1</h2><div class="big ok">fertig</div>
+<ul><li>19 infra-pilot-Ideen gemerged</li><li>TraumaLang 5/7, surveyed Liste durch</li><li>#515 via #554, Dependabot klar</li></ul></div>
+<div class="card"><h2>🧊 Kampagne 2</h2><div class="big ice">auf Eis</div>
+<ul><li>Phase A: Focus DNS, Mission Control, Meet</li><li>Cheat-Sheets, Farben, Amtshund, better-GNU, Ads-Plan</li><li>Offen: CityBuild-Merge (wartet auf Backup-Inventur)</li></ul></div>
+<div class="card"><h2>🧩 d5 Konsolidierung + Kampagne 3</h2><div class="big warn">läuft</div>
+<ul><li>Phase 2–5, Shell-Build gefixt (#49)</li><li>K3: A1/A3/B1/B2/B3 gemerged</li><li>Offen: B4 d5lang, B5 Swarm-Kerne, Docs-CI</li></ul></div>
+<div class="card"><h2>📚 Docs-Kampagne</h2><div class="big ok">10/11</div>
+<ul><li>Alle Repos außer Profil-Repo</li><li>README-Emoji-Style: infra-pilot PoC (#560)</li><li>Alle Repos privat seit 18.12.</li></ul></div>
+<div class="card"><h2>🤖 Agenten-Büro</h2><div class="big" id="agents">–</div>
+<ul id="agentlist"><li class="muted">lade…</li></ul></div>
+<div class="card"><h2>📌 Wartet auf Daniel</h2>
+<ul><li>ShadowUnity Backup-Inventur (CityBuild)</li><li>6 Skripte +x auf infra-pilot</li><li>Verifikationen: flutter, prisma, docker, Java-Tests</li><li>d5: .env untracken, alte Branches löschen</li></ul></div>
+</div>
+<script>
+function clock(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});document.getElementById('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});}
+clock();setInterval(clock,10000);
+async function agents(){try{const s=await(await fetch('/api/state')).json();const a=Object.values(s.agents);
+document.getElementById('agents').textContent=a.length+' Agenten';
+document.getElementById('agentlist').innerHTML=a.map(x=>`<li><b style="color:${x.color}">${x.name}</b> · ${x.status} · ${x.task} · ${x.ticks} Ticks</li>`).join('');
+}catch(e){document.getElementById('agentlist').innerHTML='<li class="warn">Office-API nicht erreichbar</li>';}}
+agents();setInterval(agents,30000);
+setTimeout(()=>location.reload(),15*60*1000);
+</script></body></html>

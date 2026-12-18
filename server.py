@@ -72,7 +72,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/state":
             state["boss_present"] = True
             return self.send_json(state)
-        p = ROOT/"index.html"; b = p.read_bytes(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+        p = ROOT/("dashboard.html" if self.path.startswith("/dashboard") else "index.html"); b = p.read_bytes(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         n = int(self.headers.get("Content-Length",0)); d = json.loads(self.rfile.read(n) or b"{}")
         if self.path == "/api/call": tick(d["agent"], "boss", d.get("prompt","Komm bitte in mein Buero und berichte kurz."))
