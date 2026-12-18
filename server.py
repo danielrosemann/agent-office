@@ -69,6 +69,11 @@ class H(BaseHTTPRequestHandler):
     def send_json(self, obj):
         b = json.dumps(obj).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
+        if self.path == "/api/standup":
+            d = ROOT/"standups"; d.mkdir(exist_ok=True)
+            f = d/(time.strftime("%F")+".json")
+            msgs = json.loads(f.read_text()) if f.exists() else []
+            return self.send_json({"date": time.strftime("%F"), "messages": msgs})
         if self.path == "/api/state":
             state["boss_present"] = True
             return self.send_json(state)
@@ -78,6 +83,13 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/call": tick(d["agent"], "boss", d.get("prompt","Komm bitte in mein Buero und berichte kurz."))
         elif self.path == "/api/task":
             state["agents"][d["agent"]]["task"] = d["task"]; log(d["agent"], "task", "Neue Aufgabe: "+d["task"]); tick(d["agent"], "work", "Neue Aufgabe vom Chef: "+d["task"]+". Wie gehst du vor?")
+        elif self.path == "/api/standup":
+            sd = ROOT/"standups"; sd.mkdir(exist_ok=True)
+            f = sd/(time.strftime("%F")+".json")
+            msgs = json.loads(f.read_text()) if f.exists() else []
+            msgs.append({"t": time.strftime("%H:%M"), "author": "Daniel" if d.get("author") not in ("Daniel","Muse") else d["author"], "text": str(d.get("text",""))[:4000]})
+            f.write_text(json.dumps(msgs, ensure_ascii=False, indent=1))
+            (sd/(time.strftime("%F")+".md")).write_text("# Daily Standup "+time.strftime("%F")+"\n\n" + "\n".join(f"- **{m['t']} {m['author']}:** {m['text']}" for m in msgs) + "\n")
         elif self.path == "/api/meeting":
             for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))
         self.send_json({"ok": True})

@@ -24,6 +24,10 @@ a{color:#93c5fd}
 <ul><li>Alle Repos außer Profil-Repo</li><li>README-Emoji-Style: infra-pilot PoC (#560)</li><li>Alle Repos privat seit 18.12.</li></ul></div>
 <div class="card"><h2>🤖 Agenten-Büro</h2><div class="big" id="agents">–</div>
 <ul id="agentlist"><li class="muted">lade…</li></ul></div>
+<div class="card" style="grid-column:1/-1"><h2>🗣️ Daily Standup <span class="muted" id="sdate"></span></h2>
+<div id="standup" style="max-height:300px;overflow:auto;line-height:1.5"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="sinput" placeholder="Antwort schreiben…" style="flex:1;padding:12px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:16px">
+<button onclick="sendStandup()" style="padding:12px 18px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:16px">Senden</button></div></div>
 <div class="card"><h2>📌 Wartet auf Daniel</h2>
 <ul><li>ShadowUnity Backup-Inventur (CityBuild)</li><li>6 Skripte +x auf infra-pilot</li><li>Verifikationen: flutter, prisma, docker, Java-Tests</li><li>d5: .env untracken, alte Branches löschen</li></ul></div>
 </div>
@@ -35,5 +39,12 @@ document.getElementById('agents').textContent=a.length+' Agenten';
 document.getElementById('agentlist').innerHTML=a.map(x=>`<li><b style="color:${x.color}">${x.name}</b> · ${x.status} · ${x.task} · ${x.ticks} Ticks</li>`).join('');
 }catch(e){document.getElementById('agentlist').innerHTML='<li class="warn">Office-API nicht erreichbar</li>';}}
 agents();setInterval(agents,30000);
+
+async function standup(){try{const d=await(await fetch('/api/standup')).json();document.getElementById('sdate').textContent=d.date;
+document.getElementById('standup').innerHTML=d.messages.length?d.messages.map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`).join(''):'<p class="muted">Noch kein Standup heute. Muse eröffnet um 8:30.</p>';}catch(e){}}
+async function sendStandup(){const i=document.getElementById('sinput');if(!i.value.trim())return;
+await fetch('/api/standup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'Daniel',text:i.value})});i.value='';standup();}
+document.getElementById('sinput').addEventListener('keydown',e=>{if(e.key==='Enter')sendStandup();});
+standup();setInterval(standup,30000);
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
