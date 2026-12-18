@@ -106,7 +106,7 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/api/approvals":
             apps = load_json("approvals.json", [])
             if d.get("action") == "create":
-                apps.append({"id": int(time.time()*1000), "t": time.strftime("%F %H:%M"), "title": str(d.get("title",""))[:200], "detail": str(d.get("detail",""))[:2000], "status": "pending"})
+                apps.append({"id": int(time.time()*1000), "t": time.strftime("%F %H:%M"), "title": str(d.get("title",""))[:200], "detail": str(d.get("detail",""))[:2000], "status": "pending", "options": [str(o)[:80] for o in d.get("options", ["no","never","erst morgen"])][:6]})
             elif d.get("action") in ("approve","reject"):
                 for a in apps:
                     if a["id"] == d.get("id") and a["status"] == "pending":
