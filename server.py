@@ -10,7 +10,7 @@ AGENTS = [
  dict(id="qwen", name="Qwen (CN)", model="Qwen3.8-Flash", price_in=0.15, price_out=0.47, cache=0.016, color="#ef4444", x=46, y=62),
  dict(id="mistral", name="Mistral (EU)", model="Mistral Small 4", price_in=0.15, price_out=0.60, cache=0.015, color="#f59e0b", x=74, y=62),
 ]
-BUDGET_EUR_MONTH = 5.0; USD_EUR = 0.86
+BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
 state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=0.0, ticks=0, bubble="") for a in AGENTS}}
 lock = threading.Lock()
 def log(agent, kind, text):
@@ -107,6 +107,13 @@ class H(BaseHTTPRequestHandler):
             f = d/(time.strftime("%F")+".json")
             msgs = json.loads(f.read_text()) if f.exists() else []
             return self.send_json({"date": time.strftime("%F"), "messages": msgs})
+        if self.path == "/api/budget":
+            spent = sum(x["spent_usd"] for x in state["agents"].values()) * USD_EUR
+            return self.send_json({"budget_eur": BUDGET_EUR_MONTH, "spent_eur": round(spent, 4),
+                                   "remaining_eur": round(BUDGET_EUR_MONTH - spent, 4),
+                                   "agents": [{"id": a["id"], "name": a["name"], "model": a["model"],
+                                               "spent_eur": round(state["agents"][a["id"]]["spent_usd"] * USD_EUR, 4),
+                                               "ticks": state["agents"][a["id"]]["ticks"]} for a in AGENTS]})
         if self.path == "/api/rss":
             summary = load_json("rss-summary.json", {})
             return self.send_json({"items": fetch_rss(), "summary": summary.get("text",""), "summary_date": summary.get("date","")})
