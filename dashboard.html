@@ -28,6 +28,11 @@ a{color:#93c5fd}
 <div id="standup" style="max-height:300px;overflow:auto;line-height:1.5"></div>
 <div style="display:flex;gap:8px;margin-top:10px"><input id="sinput" placeholder="Antwort schreiben…" style="flex:1;padding:12px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:16px">
 <button onclick="sendStandup()" style="padding:12px 18px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:16px">Senden</button></div></div>
+<div class="card"><h2>💬 Nachrichten an Muse</h2>
+<div id="messages" style="max-height:220px;overflow:auto;line-height:1.5"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="minput" placeholder="Nachricht an Muse…" style="flex:1;padding:12px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:16px">
+<button onclick="sendMessage()" style="padding:12px 18px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:16px">Senden</button></div></div>
+<div class="card"><h2>✅ Freigaben</h2><div id="approvals" style="line-height:1.5"></div></div>
 <div class="card"><h2>📌 Wartet auf Daniel</h2>
 <ul><li>ShadowUnity Backup-Inventur (CityBuild)</li><li>6 Skripte +x auf infra-pilot</li><li>Verifikationen: flutter, prisma, docker, Java-Tests</li><li>d5: .env untracken, alte Branches löschen</li></ul></div>
 </div>
@@ -46,5 +51,16 @@ async function sendStandup(){const i=document.getElementById('sinput');if(!i.val
 await fetch('/api/standup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'Daniel',text:i.value})});i.value='';standup();}
 document.getElementById('sinput').addEventListener('keydown',e=>{if(e.key==='Enter')sendStandup();});
 standup();setInterval(standup,30000);
+async function messages(){try{const d=await(await fetch('/api/messages')).json();
+document.getElementById('messages').innerHTML=d.messages.length?d.messages.slice(-20).map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;')}</p>`).join(''):'<p class="muted">Keine Nachrichten.</p>';}catch(e){}}
+async function sendMessage(){const i=document.getElementById('minput');if(!i.value.trim())return;
+await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'Daniel',text:i.value})});i.value='';messages();}
+document.getElementById('minput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage();});
+async function approvals(){try{const d=await(await fetch('/api/approvals')).json();const pend=d.approvals.filter(a=>a.status==='pending');
+document.getElementById('approvals').innerHTML=pend.length?pend.map(a=>`<p><b>${a.title.replace(/</g,'&lt;')}</b><br><span class="muted">${a.detail.replace(/</g,'&lt;')}</span><br>
+<button onclick="decide(${a.id},'approve')" style="padding:10px 16px;margin:6px 6px 0 0;border-radius:10px;border:0;background:#16a34a;color:white;font-size:15px">✅ Freigeben</button>
+<button onclick="decide(${a.id},'reject')" style="padding:10px 16px;margin-top:6px;border-radius:10px;border:0;background:#dc2626;color:white;font-size:15px">❌ Ablehnen</button></p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
+async function decide(id,action){await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id})});approvals();}
+messages();approvals();setInterval(()=>{messages();approvals();},30000);
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
