@@ -33,6 +33,10 @@ a{color:#93c5fd}
 <div style="display:flex;gap:8px;margin-top:10px"><input id="minput" placeholder="Nachricht an Muse…" style="flex:1;padding:12px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:16px">
 <button onclick="sendMessage()" style="padding:12px 18px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:16px">Senden</button></div></div>
 <div class="card"><h2>✅ Freigaben</h2><div id="approvals" style="line-height:1.5"></div></div>
+<div class="card" style="grid-column:1/-1"><h2>📰 RSS <span class="muted" id="rsscount"></span></h2>
+<div id="rsssummary" style="line-height:1.5"></div>
+<button onclick="document.getElementById('rsslist').style.display=document.getElementById('rsslist').style.display==='none'?'block':'none'" style="padding:10px 16px;margin-top:8px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:15px">Alle Ergebnisse anzeigen</button>
+<div id="rsslist" style="display:none;max-height:420px;overflow:auto;line-height:1.5;margin-top:10px"></div></div>
 <div class="card"><h2>📌 Wartet auf Daniel</h2>
 <ul><li>ShadowUnity Backup-Inventur (CityBuild)</li><li>6 Skripte +x auf infra-pilot</li><li>Verifikationen: flutter, prisma, docker, Java-Tests</li><li>d5: .env untracken, alte Branches löschen</li></ul></div>
 </div>
@@ -63,5 +67,10 @@ document.getElementById('approvals').innerHTML=pend.length?pend.map(a=>`<p><b>${
 <br>${(a.options||['no','never','erst morgen']).map(o=>`<button onclick="decide(${a.id},'reject','${o.replace(/'/g,'')}')" style="padding:10px 14px;margin:8px 6px 0 0;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#e8ecf8;font-size:15px">${o}</button>`).join('')}</p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
 async function decide(id,action,answer=''){await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,answer})});approvals();}
 messages();approvals();setInterval(()=>{messages();approvals();},30000);
+async function rss(){try{const d=await(await fetch('/api/rss')).json();
+document.getElementById('rsscount').textContent=d.items.length+' Einträge aus 10 Feeds';
+document.getElementById('rsssummary').innerHTML=d.summary?`<p><b>🤖 Zusammenfassung von Muse (${d.summary_date}):</b><br>${d.summary.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`:'<p class="muted">Noch keine Zusammenfassung. Muse schreibt sie morgens im Standup-Lauf.</p>';
+document.getElementById('rsslist').innerHTML=d.items.map(i=>`<p><span class="muted">${i.source}</span><br><a href="${i.link}" target="_blank">${i.title.replace(/</g,'&lt;')}</a></p>`).join('');}catch(e){}}
+rss();setInterval(rss,1800000);
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
