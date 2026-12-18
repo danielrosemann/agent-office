@@ -65,6 +65,11 @@ def scheduler():
             for aid in state["agents"]: tick(aid, "coffee", "Kaffeemaschine: tausche dich kurz informell mit den Kollegen aus.")
         if hour == 9:  # daily meeting
             for aid in state["agents"]: tick(aid, "meeting", "Morgen-Meeting: Status und Plan fuer heute in 2 Saetzen.")
+def load_json(name, default):
+    f = ROOT/name
+    return json.loads(f.read_text()) if f.exists() else default
+def save_json(name, obj):
+    (ROOT/name).write_text(json.dumps(obj, ensure_ascii=False, indent=1))
 class H(BaseHTTPRequestHandler):
     def send_json(self, obj):
         b = json.dumps(obj).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -74,6 +79,10 @@ class H(BaseHTTPRequestHandler):
             f = d/(time.strftime("%F")+".json")
             msgs = json.loads(f.read_text()) if f.exists() else []
             return self.send_json({"date": time.strftime("%F"), "messages": msgs})
+        if self.path == "/api/messages":
+            return self.send_json({"messages": load_json("messages.json", [])})
+        if self.path == "/api/approvals":
+            return self.send_json({"approvals": load_json("approvals.json", [])})
         if self.path == "/api/state":
             state["boss_present"] = True
             return self.send_json(state)
@@ -90,6 +99,20 @@ class H(BaseHTTPRequestHandler):
             msgs.append({"t": time.strftime("%H:%M"), "author": "Daniel" if d.get("author") not in ("Daniel","Muse") else d["author"], "text": str(d.get("text",""))[:4000]})
             f.write_text(json.dumps(msgs, ensure_ascii=False, indent=1))
             (sd/(time.strftime("%F")+".md")).write_text("# Daily Standup "+time.strftime("%F")+"\n\n" + "\n".join(f"- **{m['t']} {m['author']}:** {m['text']}" for m in msgs) + "\n")
+        elif self.path == "/api/messages":
+            msgs = load_json("messages.json", [])
+            msgs.append({"t": time.strftime("%F %H:%M"), "author": "Daniel" if d.get("author") not in ("Daniel","Muse") else d["author"], "text": str(d.get("text",""))[:4000], "read": False})
+            save_json("messages.json", msgs[-200:])
+        elif self.path == "/api/approvals":
+            apps = load_json("approvals.json", [])
+            if d.get("action") == "create":
+                apps.append({"id": int(time.time()*1000), "t": time.strftime("%F %H:%M"), "title": str(d.get("title",""))[:200], "detail": str(d.get("detail",""))[:2000], "status": "pending"})
+            elif d.get("action") in ("approve","reject"):
+                for a in apps:
+                    if a["id"] == d.get("id") and a["status"] == "pending":
+                        a["status"] = "approved" if d["action"]=="approve" else "rejected"
+                        a["decided"] = time.strftime("%F %H:%M")
+            save_json("approvals.json", apps[-100:])
         elif self.path == "/api/meeting":
             for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))
         self.send_json({"ok": True})
