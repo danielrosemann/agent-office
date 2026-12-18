@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Agent Office: 3 agents, tick architecture, mock mode without API keys.
 Real mode: set EMBER_API_KEY/QWEN_API_KEY/MISTRAL_API_KEY + *_BASE_URL/*_MODEL (OpenAI-compatible)."""
-import json, os, random, threading, time, urllib.request
+import json, os, random, subprocess, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -17,7 +17,23 @@ def log(agent, kind, text):
     with lock:
         state["events"].insert(0, {"t": time.strftime("%H:%M:%S"), "agent": agent, "kind": kind, "text": text})
         state["events"] = state["events"][:200]
+def call_cli(agent, prompt):
+    """Muse Code CLI backend: runs in the agent workspace, prompt via stdin.
+    Set CLI_CMD, e.g. CLI_CMD="muse" or "claude -p". No API keys needed."""
+    cmd = os.environ.get("CLI_CMD", "")
+    ws = ROOT/"workspaces"/agent["id"]; ws.mkdir(parents=True, exist_ok=True)
+    full = (f"Du bist {agent['name']}, Mitarbeiter in Daniels virtuellem Buero. "
+            f"Aktuelle Aufgabe: {state['agents'][agent['id']]['task']}. "
+            f"Arbeite nur in deinem Workspace. Antworte kurz auf Deutsch, max 2 Saetze.\n\n{prompt}")
+    r = subprocess.run(cmd.split(), input=full, capture_output=True, text=True,
+                       timeout=int(os.environ.get("CLI_TIMEOUT", "300")), cwd=ws)
+    out = (r.stdout or r.stderr or "").strip()
+    if r.returncode != 0:
+        raise RuntimeError(f"CLI exit {r.returncode}: {out[:200]}")
+    return out[:1000], 0, 0, 0
 def call_model(agent, prompt):
+    if os.environ.get("AGENT_BACKEND") == "cli" and os.environ.get("CLI_CMD"):
+        return call_cli(agent, prompt)
     key = os.environ.get(agent["id"].upper()+"_API_KEY"); base = os.environ.get(agent["id"].upper()+"_BASE_URL"); model = os.environ.get(agent["id"].upper()+"_MODEL", agent["model"])
     if not key or not base:
         return random.choice(["Arbeite an der Aufgabe weiter.","Kurzer Check: alles im Plan.","Ich dokumentiere meinen Fortschritt.","Brauche gleich ein Meeting dazu."]), 1000, 3000, 120
