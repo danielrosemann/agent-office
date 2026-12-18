@@ -112,6 +112,7 @@ class H(BaseHTTPRequestHandler):
                     if a["id"] == d.get("id") and a["status"] == "pending":
                         a["status"] = "approved" if d["action"]=="approve" else "rejected"
                         a["decided"] = time.strftime("%F %H:%M")
+                        a["answer"] = str(d.get("answer",""))[:500]
             save_json("approvals.json", apps[-100:])
         elif self.path == "/api/meeting":
             for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))

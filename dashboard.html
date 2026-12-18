@@ -59,8 +59,9 @@ document.getElementById('minput').addEventListener('keydown',e=>{if(e.key==='Ent
 async function approvals(){try{const d=await(await fetch('/api/approvals')).json();const pend=d.approvals.filter(a=>a.status==='pending');
 document.getElementById('approvals').innerHTML=pend.length?pend.map(a=>`<p><b>${a.title.replace(/</g,'&lt;')}</b><br><span class="muted">${a.detail.replace(/</g,'&lt;')}</span><br>
 <button onclick="decide(${a.id},'approve')" style="padding:10px 16px;margin:6px 6px 0 0;border-radius:10px;border:0;background:#16a34a;color:white;font-size:15px">✅ Freigeben</button>
-<button onclick="decide(${a.id},'reject')" style="padding:10px 16px;margin-top:6px;border-radius:10px;border:0;background:#dc2626;color:white;font-size:15px">❌ Ablehnen</button></p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
-async function decide(id,action){await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id})});approvals();}
+<button onclick="decide(${a.id},'reject')" style="padding:10px 16px;margin-top:6px;border-radius:10px;border:0;background:#dc2626;color:white;font-size:15px">❌ Ablehnen</button>
+<br><input id="ans-${a.id}" placeholder="1-Zeilen-Antwort, z.B. no / never / erst morgen" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #26315c;background:#0b1020;color:#e8ecf8;font-size:15px"></p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
+async function decide(id,action){const i=document.getElementById('ans-'+id);const answer=i?i.value.trim():'';await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,answer})});approvals();}
 messages();approvals();setInterval(()=>{messages();approvals();},30000);
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
