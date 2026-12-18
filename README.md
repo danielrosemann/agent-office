@@ -60,3 +60,36 @@ python3 server.py
 ## Lizenz
 
 MIT
+
+## 5-minute quickstart (English)
+
+```bash
+git clone https://github.com/danielrosemann/agent-office.git
+cd agent-office
+python3 server.py
+# open http://localhost:8080
+```
+
+No API keys needed: mock mode simulates all three agents. Add keys
+(`EMBER_API_KEY`, `QWEN_API_KEY`, `MISTRAL_API_KEY`) for real mode.
+Total budget hard stop: 5 EUR/month for all agents combined.
+
+## Supported tools and platforms
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![Meta](https://img.shields.io/badge/Meta-0467DF?style=flat-square&logo=meta&logoColor=white)
+![Alibaba Cloud](https://img.shields.io/badge/Alibaba%20Cloud-FF6A00?style=flat-square&logo=alibabacloud&logoColor=white)
+![Mistral AI](https://img.shields.io/badge/Mistral%20AI-FF7000?style=flat-square&logo=mistralai&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+## Resources
+
+- [Architecture](docs/architektur.md) · [Costs](docs/kosten.md)
+- [Operations](docs/betrieb.md) · [Security](docs/sicherheit.md)
+- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/agent-office&type=Date)](https://star-history.com/#danielrosemann/agent-office&Date)
