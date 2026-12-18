@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Agent Office: 3 agents, tick architecture, mock mode without API keys.
 Real mode: set EMBER_API_KEY/QWEN_API_KEY/MISTRAL_API_KEY + *_BASE_URL/*_MODEL (OpenAI-compatible)."""
-import json, os, random, subprocess, threading, time, urllib.request
+import json, os, random, re, subprocess, threading, time, urllib.request, xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -65,6 +65,34 @@ def scheduler():
             for aid in state["agents"]: tick(aid, "coffee", "Kaffeemaschine: tausche dich kurz informell mit den Kollegen aus.")
         if hour == 9:  # daily meeting
             for aid in state["agents"]: tick(aid, "meeting", "Morgen-Meeting: Status und Plan fuer heute in 2 Saetzen.")
+RSS_CACHE = {"t": 0, "items": []}
+def fetch_rss():
+    if time.time() - RSS_CACHE["t"] < 1800 and RSS_CACHE["items"]:
+        return RSS_CACHE["items"]
+    feeds = load_json("feeds.json", {}).get("feedSources", [])
+    items = []
+    for f in feeds:
+        name = f.get("metadata", {}).get("customName", f["url"])
+        try:
+            req = urllib.request.Request(f["url"], headers={"User-Agent": "agent-office-rss/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                root = ET.fromstring(r.read())
+            entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry") or root.findall(".//{http://purl.org/rss/1.0/}item")
+            for e in entries[:8]:
+                def txt(tag):
+                    el = e.find(tag)
+                    if el is None: el = e.find("{http://www.w3.org/2005/Atom}"+tag)
+                    if el is None: el = e.find("{http://purl.org/rss/1.0/}"+tag)
+                    return (el.text or "").strip() if el is not None else ""
+                link = txt("link")
+                if not link:
+                    el = e.find("{http://www.w3.org/2005/Atom}link")
+                    link = el.get("href","") if el is not None else ""
+                items.append({"source": name, "title": re.sub("<[^>]+>","",txt("title"))[:200], "link": link, "date": txt("pubDate") or txt("updated")})
+        except Exception as ex:
+            items.append({"source": name, "title": f"(Feed nicht erreichbar: {ex})", "link": "", "date": ""})
+    RSS_CACHE.update(t=time.time(), items=items)
+    return items
 def load_json(name, default):
     f = ROOT/name
     return json.loads(f.read_text()) if f.exists() else default
@@ -79,6 +107,9 @@ class H(BaseHTTPRequestHandler):
             f = d/(time.strftime("%F")+".json")
             msgs = json.loads(f.read_text()) if f.exists() else []
             return self.send_json({"date": time.strftime("%F"), "messages": msgs})
+        if self.path == "/api/rss":
+            summary = load_json("rss-summary.json", {})
+            return self.send_json({"items": fetch_rss(), "summary": summary.get("text",""), "summary_date": summary.get("date","")})
         if self.path == "/api/messages":
             return self.send_json({"messages": load_json("messages.json", [])})
         if self.path == "/api/approvals":
