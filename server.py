@@ -137,6 +137,14 @@ class H(BaseHTTPRequestHandler):
                                    "agents": [{"id": a["id"], "name": a["name"], "model": a["model"],
                                                "spent_eur": round(state["agents"][a["id"]]["spent_usd"] * USD_EUR, 4),
                                                "ticks": state["agents"][a["id"]]["ticks"]} for a in AGENTS]})
+        if self.path.startswith("/guest"):
+            return self.send_file("guest.html")
+        if self.path.startswith("/api/guest-read"):
+            from urllib.parse import urlparse, parse_qs
+            token = parse_qs(urlparse(self.path).query).get("token", [""])[0]
+            if not valid_invite(token):
+                return self.send_json({"ok": False, "error": "Token ungueltig oder abgelaufen"})
+            return self.send_json({"ok": True, "event": {k: EVENT[k] for k in ("active", "kind", "round", "rounds", "messages")}})
         if self.path == "/event":
             return self.send_file("event.html")
         if self.path == "/api/event":
