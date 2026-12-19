@@ -34,7 +34,7 @@ def call_cli(agent, prompt):
 def call_model(agent, prompt):
     if os.environ.get("AGENT_BACKEND") == "cli" and os.environ.get("CLI_CMD"):
         return call_cli(agent, prompt)
-    key = os.environ.get(agent["id"].upper()+"_API_KEY"); base = os.environ.get(agent["id"].upper()+"_BASE_URL"); model = os.environ.get(agent["id"].upper()+"_MODEL", agent["model"])
+    key = os.environ.get(agent["id"].upper()+"_API_KEY") or os.environ.get("OPENROUTER_API_KEY"); base = os.environ.get(agent["id"].upper()+"_BASE_URL", "https://openrouter.ai/api/v1"); model = os.environ.get(agent["id"].upper()+"_MODEL", agent["model"])
     if not key or not base:
         return random.choice(["Arbeite an der Aufgabe weiter.","Kurzer Check: alles im Plan.","Ich dokumentiere meinen Fortschritt.","Brauche gleich ein Meeting dazu."]), 1000, 3000, 120
     body = json.dumps({"model": model, "messages":[{"role":"system","content":f"Du bist {agent['name']}, Mitarbeiter in Daniels virtuellem Buero. Antworte kurz auf Deutsch, max 2 Saetze."},{"role":"user","content":prompt}], "max_tokens":300}).encode()
