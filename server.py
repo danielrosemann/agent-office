@@ -6,9 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).parent
 AGENTS = [
- dict(id="ember", name="Ember (US)", model="Muse Ember 1.1", price_in=0.07, price_out=0.35, cache=0.007, color="#3b82f6", x=18, y=62),
- dict(id="qwen", name="Qwen (CN)", model="Qwen3.8-Flash", price_in=0.15, price_out=0.47, cache=0.016, color="#ef4444", x=46, y=62),
- dict(id="mistral", name="Mistral (EU)", model="Mistral Small 4", price_in=0.15, price_out=0.60, cache=0.015, color="#f59e0b", x=74, y=62),
+ dict(id="cohere", name="Cohere (CA)", model="cohere/command-r7b-12-2024", price_in=0.0375, price_out=0.15, cache=0.00375, color="#3b82f6", x=18, y=62),
+ dict(id="qwen", name="Qwen (CN)", model="qwen/qwen4-35b-a3b", price_in=0.02, price_out=0.15, cache=0.002, color="#ef4444", x=46, y=62),
+ dict(id="mistral", name="Mistral (EU)", model="mistralai/mistral-small-24b-instruct-2501", price_in=0.05, price_out=0.08, cache=0.005, color="#f59e0b", x=74, y=62),
 ]
 BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
 state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=0.0, ticks=0, bubble="") for a in AGENTS}}
