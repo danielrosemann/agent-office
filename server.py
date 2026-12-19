@@ -155,8 +155,9 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/api/event":
             speech = str(d.get("speech", ""))[:2000]
             kind = str(d.get("kind", "Firmenevent"))[:60]
+            acts = "Essen und Reden" if "team" in kind.lower() else "Essen, Tanzen, Karaoke"
             for aid in state["agents"]:
-                tick(aid, "event", f"Firmenevent ({kind}) im Agenten-Campus. Geschaeftsfuehrer Daniel haelt eine Rede: \"{speech}\" Danach Essen, Tanzen, Karaoke. Hab Spass, unterhalte dich mit den Kollegen, reagiere kurz auf die Rede.")
+                tick(aid, "event", f"Firmenevent ({kind}) im Agenten-Campus. Geschaeftsfuehrer Daniel haelt eine Rede: \"{speech}\" Danach {acts}. Hab Spass, unterhalte dich mit den Kollegen, reagiere kurz auf die Rede.")
             state["events"].append({"t": time.strftime("%F %H:%M"), "kind": kind, "speech": speech})
             return self.send_json({"ok": True})
         elif self.path == "/api/meeting":

@@ -37,6 +37,6 @@ async function post(p,b){await fetch(p,{method:'POST',headers:{'Content-Type':'a
 function callAgent(id){const p=prompt('Nachricht an den Agenten (er kommt in dein Büro):','Komm bitte in mein Büro und berichte kurz.');if(p)post('/api/call',{agent:id,prompt:p})}
 function assign(){post('/api/task',{agent:document.getElementById('who').value,task:document.getElementById('task').value})}
 function meeting(){post('/api/meeting',{prompt:prompt('Meeting-Thema:','Status-Meeting')||'Status-Meeting'})}
-function event_(){const k=prompt('Event-Art:','Weihnachtsfeier')||'Firmenevent';const sp=prompt('Deine Rede an die Agenten:','Danke fuer eure Arbeit!')||'';post('/api/event',{kind:k,speech:sp})}
+function event_(){const k=prompt('Event-Art: Weihnachtsfeier / Sommerfeier / Teamevent','Weihnachtsfeier')||'Firmenevent';const sp=prompt('Deine Rede an die Agenten:','Danke fuer eure Arbeit!')||'';post('/api/event',{kind:k,speech:sp})}
 load();setInterval(load,5000);
 </script></body></html>
