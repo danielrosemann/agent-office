@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Agent Office: 3 agents, tick architecture, mock mode without API keys.
 Real mode: set EMBER_API_KEY/QWEN_API_KEY/MISTRAL_API_KEY + *_BASE_URL/*_MODEL (OpenAI-compatible)."""
-import json, os, random, re, subprocess, threading, time, urllib.request, xml.etree.ElementTree as ET
+import json, os, random, re, secrets, subprocess, threading, time, urllib.request, xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -11,6 +11,10 @@ AGENTS = [
  dict(id="mistral", name="Mistral (EU)", model="mistralai/mistral-small-24b-instruct-2501", price_in=0.05, price_out=0.08, cache=0.005, color="#f59e0b", x=74, y=62),
 ]
 BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
+INVITES = load_invites = lambda: load_json("invites.json", [])
+def valid_invite(token):
+    now = time.time()
+    return next((i for i in INVITES() if i["token"] == token and i["expires"] > now), None)
 EVENT = {"active": False, "kind": "", "speech": "", "started": "", "round": 0, "rounds": 12, "messages": []}
 def event_thread(kind, speech):
     acts = "Essen und Reden" if "team" in kind.lower() else "Essen, Tanzen, Karaoke"
@@ -175,6 +179,19 @@ class H(BaseHTTPRequestHandler):
                         a["decided"] = time.strftime("%F %H:%M")
                         a["answer"] = str(d.get("answer",""))[:500]
             save_json("approvals.json", apps[-100:])
+        elif self.path == "/api/invite":
+            inv = INVITES(); token = secrets.token_urlsafe(24)
+            inv.append({"token": token, "name": str(d.get("name", "Gast"))[:60], "expires": time.time() + 86400})
+            save_json("invites.json", inv[-20:])
+            return self.send_json({"ok": True, "token": token, "expires_hours": 24})
+        elif self.path == "/api/guest":
+            inv = valid_invite(str(d.get("token", "")))
+            if not inv:
+                return self.send_json({"ok": False, "error": "Token ungueltig oder abgelaufen"})
+            text = str(d.get("text", ""))[:1000]
+            if text:
+                EVENT["messages"].append({"t": time.strftime("%H:%M"), "author": inv["name"] + " (Gast)", "text": text})
+            return self.send_json({"ok": True, "event": {k: EVENT[k] for k in ("active", "kind", "round", "rounds", "messages")}})
         elif self.path == "/api/event":
             speech = str(d.get("speech", ""))[:2000]
             kind = str(d.get("kind", "Firmenevent"))[:60]
