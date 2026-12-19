@@ -11,6 +11,21 @@ AGENTS = [
  dict(id="mistral", name="Mistral (EU)", model="mistralai/mistral-small-24b-instruct-2501", price_in=0.05, price_out=0.08, cache=0.005, color="#f59e0b", x=74, y=62),
 ]
 BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
+EVENT = {"active": False, "kind": "", "speech": "", "started": "", "round": 0, "rounds": 12, "messages": []}
+def event_thread(kind, speech):
+    acts = "Essen und Reden" if "team" in kind.lower() else "Essen, Tanzen, Karaoke"
+    EVENT.update(active=True, kind=kind, speech=speech, started=time.strftime("%F %H:%M"), round=0, messages=[{"t": time.strftime("%H:%M"), "author": "Daniel (Rede)", "text": speech}])
+    history = f"Rede von Daniel: {speech}"
+    for r in range(1, EVENT["rounds"] + 1):
+        EVENT["round"] = r
+        for aid in state["agents"]:
+            tick(aid, "event", f"Firmenevent ({kind}) im Agenten-Campus, Runde {r}. {history} Danach {acts}. Unterhalte dich mit den Kollegen, antworte auf das Letzte, hab Spass. Kurz, 1-2 Saetze.")
+            last = state["events"][0]["text"] if state["events"] else ""
+            EVENT["messages"].append({"t": time.strftime("%H:%M"), "author": state["agents"][aid]["name"], "text": last})
+            history = (history + " | " + state["agents"][aid]["name"] + ": " + last)[-1500:]
+            time.sleep(20)
+    EVENT["active"] = False
+    EVENT["messages"].append({"t": time.strftime("%H:%M"), "author": "System", "text": "Event beendet. Alle zurueck an die Arbeit."})
 state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=0.0, ticks=0, bubble="") for a in AGENTS}}
 lock = threading.Lock()
 def log(agent, kind, text):
@@ -101,6 +116,10 @@ def save_json(name, obj):
 class H(BaseHTTPRequestHandler):
     def send_json(self, obj):
         b = json.dumps(obj).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+    def send_file(self, name):
+        f = ROOT/name
+        if not f.exists(): self.send_response(404); self.end_headers(); return
+        b = f.read_bytes(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         if self.path == "/api/standup":
             d = ROOT/"standups"; d.mkdir(exist_ok=True)
@@ -114,6 +133,10 @@ class H(BaseHTTPRequestHandler):
                                    "agents": [{"id": a["id"], "name": a["name"], "model": a["model"],
                                                "spent_eur": round(state["agents"][a["id"]]["spent_usd"] * USD_EUR, 4),
                                                "ticks": state["agents"][a["id"]]["ticks"]} for a in AGENTS]})
+        if self.path == "/event":
+            return self.send_file("event.html")
+        if self.path == "/api/event":
+            return self.send_json(EVENT)
         if self.path == "/api/rss":
             summary = load_json("rss-summary.json", {})
             return self.send_json({"items": fetch_rss(), "summary": summary.get("text",""), "summary_date": summary.get("date","")})
@@ -155,10 +178,9 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/api/event":
             speech = str(d.get("speech", ""))[:2000]
             kind = str(d.get("kind", "Firmenevent"))[:60]
-            acts = "Essen und Reden" if "team" in kind.lower() else "Essen, Tanzen, Karaoke"
-            for aid in state["agents"]:
-                tick(aid, "event", f"Firmenevent ({kind}) im Agenten-Campus. Geschaeftsfuehrer Daniel haelt eine Rede: \"{speech}\" Danach {acts}. Hab Spass, unterhalte dich mit den Kollegen, reagiere kurz auf die Rede.")
-            state["events"].append({"t": time.strftime("%F %H:%M"), "kind": kind, "speech": speech})
+            if EVENT["active"]:
+                return self.send_json({"ok": False, "error": "Event laeuft bereits"})
+            threading.Thread(target=event_thread, args=(kind, speech), daemon=True).start()
             return self.send_json({"ok": True})
         elif self.path == "/api/meeting":
             for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))
