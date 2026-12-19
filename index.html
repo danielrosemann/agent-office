@@ -12,18 +12,19 @@ h1{font-size:20px;margin:0}.badge{background:#1e293b;padding:6px 10px;border-rad
 input,select{padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff}
 </style></head><body>
 <header><h1>🏢 Agenten-Büro</h1><a href="/dashboard" style="color:#93c5fd">📊 Dashboard</a><span class="badge" id="boss">👔 Chef: im Büro</span><span class="badge" id="budget"></span>
-<button onclick="meeting()">Meeting einberufen</button>
+<button onclick="meeting()">Meeting einberufen</button> <button onclick="event_()">🎉 Firmenevent</button>
 <select id="who"></select><input id="task" placeholder="Aufgabe für Agent…" size="32"><button onclick="assign()">Zuweisen</button></header>
 <div id="office">
 <div class="room" style="left:2%;top:4%;width:24%;height:34%">👔 Daniels Büro<br><span style="font-size:34px">🧑‍💼</span></div>
 <div class="room" style="left:38%;top:4%;width:26%;height:34%">🤝 Meetingraum</div>
 <div class="room" style="right:2%;top:4%;width:20%;height:34%">☕ Kaffeemaschine</div>
+<div class="room" style="left:24%;top:36%;width:52%;height:20%">🎉 Agenten-Campus: Events, Essen, Tanzen, Karaoke</div>
 <div class="room" style="left:2%;bottom:3%;width:96%;height:10%">🖥️ Arbeitsplätze</div>
 <div id="agents"></div></div>
 <div id="log"></div>
 <script>
-const icons={working:'💻',coffee:'☕',meeting:'🤝',boss:'👔',sleeping:'😴'};
-const pos={working:a=>[a.x,a.y],coffee:a=>[82,18],meeting:a=>[44+ (a.x/10),18],boss:a=>[12,18],sleeping:a=>[a.x,78]};
+const icons={working:'💻',coffee:'☕',meeting:'🤝',boss:'👔',sleeping:'😴',event:'🎉'};
+const pos={working:a=>[a.x,a.y],coffee:a=>[82,18],meeting:a=>[44+ (a.x/10),18],boss:a=>[12,18],sleeping:a=>[a.x,78],event:a=>[30+(a.x/2),40]};
 async function load(){const s=await(await fetch('/api/state')).json();
  document.getElementById('budget').textContent='Budget: '+(Object.values(s.agents).reduce((x,a)=>x+a.spent_usd,0)*0.86).toFixed(3)+' € / 5 €';
  const sel=document.getElementById('who'); if(!sel.options.length) Object.values(s.agents).forEach(a=>sel.add(new Option(a.name,a.id)));
@@ -36,5 +37,6 @@ async function post(p,b){await fetch(p,{method:'POST',headers:{'Content-Type':'a
 function callAgent(id){const p=prompt('Nachricht an den Agenten (er kommt in dein Büro):','Komm bitte in mein Büro und berichte kurz.');if(p)post('/api/call',{agent:id,prompt:p})}
 function assign(){post('/api/task',{agent:document.getElementById('who').value,task:document.getElementById('task').value})}
 function meeting(){post('/api/meeting',{prompt:prompt('Meeting-Thema:','Status-Meeting')||'Status-Meeting'})}
+function event_(){const k=prompt('Event-Art:','Weihnachtsfeier')||'Firmenevent';const sp=prompt('Deine Rede an die Agenten:','Danke fuer eure Arbeit!')||'';post('/api/event',{kind:k,speech:sp})}
 load();setInterval(load,5000);
 </script></body></html>
