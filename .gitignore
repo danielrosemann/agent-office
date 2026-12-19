@@ -1,3 +1,4 @@
 workspaces/*/log.md
 __pycache__/
 .env
+invites.json
