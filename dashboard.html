@@ -36,6 +36,9 @@ a{color:#93c5fd}
 <div id="rsssummary" style="line-height:1.5"></div>
 <button onclick="document.getElementById('rsslist').style.display=document.getElementById('rsslist').style.display==='none'?'block':'none'" style="padding:10px 16px;margin-top:8px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:15px">Alle Ergebnisse anzeigen</button>
 <div id="rsslist" style="display:none;max-height:420px;overflow:auto;line-height:1.5;margin-top:10px"></div></div>
+<div class="card" style="grid-column:1/-1"><h2>🗓️ Schichtplan <span class="muted" id="shiftweek"></span></h2>
+<div id="shifts" style="overflow:auto"></div>
+<p class="muted">Business Week täglich: Earlyshift, Lateshift, Bughandler. Oncall 1× pro Woche neu, macht in der Woche immer Bughandler.</p></div>
 <div class="card"><h2>📌 Wartet auf Daniel</h2>
 <ul><li>ShadowUnity Backup-Inventur (CityBuild)</li><li>6 Skripte +x auf infra-pilot</li><li>Verifikationen: flutter, prisma, docker, Java-Tests</li><li>d5: .env untracken, alte Branches löschen</li></ul></div>
 </div>
@@ -70,5 +73,18 @@ document.getElementById('rsscount').textContent=d.items.length+' Einträge aus 1
 document.getElementById('rsssummary').innerHTML=d.summary?`<p><b>🤖 Zusammenfassung von Muse (${d.summary_date}):</b><br>${d.summary.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`:'<p class="muted">Noch keine Zusammenfassung. Muse schreibt sie morgens im Standup-Lauf.</p>';
 document.getElementById('rsslist').innerHTML=d.items.map(i=>`<p><span class="muted">${i.source}</span><br><a href="${i.link}" target="_blank">${i.title.replace(/</g,'&lt;')}</a></p>`).join('');}catch(e){}}
 rss();setInterval(rss,1800000);
+const WORKERS=["Cohere R7B","Qwen4 35B","Mistral Small 24B"];
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-first)/86400000-3+((first.getUTCDay()+6)%7))/7);}
+function shifts(){const now=new Date();const kw=isoWeek(now);const rot=kw%3;
+const oncall=WORKERS[rot];const others=WORKERS.filter(w=>w!==oncall);
+const early=others[kw%2], late=others[(kw+1)%2];
+document.getElementById('shiftweek').textContent='KW'+kw;
+const days=["Mo","Di","Mi","Do","Fr","Sa","So"];
+let h='<table style="width:100%;border-collapse:collapse;line-height:1.6"><tr><th style="text-align:left">Tag</th><th style="text-align:left">Earlyshift</th><th style="text-align:left">Lateshift</th><th style="text-align:left">Bughandler / Oncall</th></tr>';
+days.forEach((d,i)=>{const we=i>=5;h+=`<tr style="border-top:1px solid #26315c"><td><b>${d}</b></td><td>${we?'–':early}</td><td>${we?'–':late}</td><td>${oncall} 📟</td></tr>`;});
+h+='</table>';
+document.getElementById('shifts').innerHTML=h;}
+shifts();
+
 setTimeout(()=>location.reload(),15*60*1000);
 </script></body></html>
