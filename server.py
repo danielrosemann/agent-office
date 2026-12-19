@@ -50,7 +50,7 @@ def tick(agent_id, kind="work", prompt="Was ist dein naechster Schritt bei deine
     except Exception as e: text, tin, tcache, tout = f"API-Fehler: {e}", 0, 0, 0
     cost = (tin*a["price_in"] + tcache*a["cache"] + tout*a["price_out"]) / 1e6
     a["spent_usd"] += cost; a["ticks"] += 1; a["bubble"] = text[:160]
-    a["status"] = {"work":"working","coffee":"coffee","meeting":"meeting","boss":"boss"}[kind]
+    a["status"] = {"work":"working","coffee":"coffee","meeting":"meeting","boss":"boss","event":"event"}[kind]
     ws = ROOT/"workspaces"/agent_id; ws.mkdir(parents=True, exist_ok=True)
     (ws/"log.md").open("a").write(f"- {time.strftime('%F %T')} [{kind}] {text}\n")
     log(agent_id, kind, text)
@@ -152,6 +152,13 @@ class H(BaseHTTPRequestHandler):
                         a["decided"] = time.strftime("%F %H:%M")
                         a["answer"] = str(d.get("answer",""))[:500]
             save_json("approvals.json", apps[-100:])
+        elif self.path == "/api/event":
+            speech = str(d.get("speech", ""))[:2000]
+            kind = str(d.get("kind", "Firmenevent"))[:60]
+            for aid in state["agents"]:
+                tick(aid, "event", f"Firmenevent ({kind}) im Agenten-Campus. Geschaeftsfuehrer Daniel haelt eine Rede: \"{speech}\" Danach Essen, Tanzen, Karaoke. Hab Spass, unterhalte dich mit den Kollegen, reagiere kurz auf die Rede.")
+            state["events"].append({"t": time.strftime("%F %H:%M"), "kind": kind, "speech": speech})
+            return self.send_json({"ok": True})
         elif self.path == "/api/meeting":
             for aid in state["agents"]: tick(aid, "meeting", d.get("prompt","Meeting: Status bitte."))
         self.send_json({"ok": True})
