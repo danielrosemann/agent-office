@@ -11,7 +11,7 @@ h1{font-size:28px;margin:0}.sub{color:#93a0c2;margin:4px 0 16px}
 ul{margin:0;padding-left:18px;line-height:1.55}.clock{float:right;text-align:right}
 a{color:#93c5fd}
 </style></head><body>
-<div class="clock"><div class="big" id="clock">--:--</div><div class="muted" id="date"></div></div>
+<div class="clock" onclick="openClock()" style="cursor:pointer"><div class="big" id="clock">--:--</div><div class="muted" id="date"></div></div>
 <h1>🏢 Kampagnen-Dashboard</h1><p class="sub">Daniel &amp; Muse · Stand <span id="stand">18.12.2026</span> · <a href="/">← Agenten-Büro</a></p>
 <div class="grid">
 <div class="card"><h2>✅ Kampagne 1</h2><div class="big ok">fertig</div>
@@ -87,4 +87,16 @@ document.getElementById('shifts').innerHTML=h;}
 shifts();
 
 setTimeout(()=>location.reload(),15*60*1000);
-</script></body></html>
+</script>
+<div id="clockOverlay" onclick="closeClock()" style="display:none;position:fixed;inset:0;background:#0b1020;z-index:99;align-items:center;justify-content:center;flex-direction:column">
+<div id="bigClock" style="font-size:22vw;font-weight:800;line-height:1">--:--</div>
+<div id="bigDate" class="muted" style="font-size:4vw"></div>
+<div class="muted" style="margin-top:24px;font-size:18px">Tippen zum Schließen</div>
+</div>
+<script>
+let clockTimer=null;
+function tickBig(){const d=new Date();document.getElementById('bigClock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});document.getElementById('bigDate').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function openClock(){const o=document.getElementById('clockOverlay');o.style.display='flex';tickBig();clockTimer=setInterval(tickBig,1000);}
+function closeClock(){document.getElementById('clockOverlay').style.display='none';clearInterval(clockTimer);}
+</script>
+</body></html>
