@@ -6,9 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT = Path(__file__).parent
 AGENTS = [
- dict(id="cohere", name="Cohere (CA)", model="cohere/command-r7b-12-2024", price_in=0.0375, price_out=0.15, cache=0.00375, color="#3b82f6", x=18, y=62),
- dict(id="qwen", name="Qwen (CN)", model="qwen/qwen4-35b-a3b", price_in=0.02, price_out=0.15, cache=0.002, color="#ef4444", x=46, y=62),
- dict(id="mistral", name="Mistral (EU)", model="mistralai/mistral-small-24b-instruct-2501", price_in=0.05, price_out=0.08, cache=0.005, color="#f59e0b", x=74, y=62),
+ dict(id="cohere", name="Cohere (CA)", model=os.environ.get("MODEL_COHERE","google/gemma-4-26b-a4b-it:free"), price_in=0, price_out=0, cache=0, color="#3b82f6", x=18, y=62),
+ dict(id="qwen", name="Qwen (CN)", model=os.environ.get("MODEL_QWEN","z-ai/glm-5.3:free"), price_in=0, price_out=0, cache=0, color="#ef4444", x=46, y=62),
+ dict(id="mistral", name="Mistral (EU)", model=os.environ.get("MODEL_MISTRAL","nvidia/nemotron-3.5-lightning:free"), price_in=0, price_out=0, cache=0, color="#f59e0b", x=74, y=62),
 ]
 BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
 BUDGET_FILE = Path(os.environ.get("BUDGET_FILE", ROOT/"budget.json"))
