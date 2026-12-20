@@ -1,0 +1,42 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yahoo Finance Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,sans-serif;padding:18px}
+h1{font-size:30px;margin:0}.sub{color:#93a0c2;margin:4px 0 16px}a{color:#93c5fd}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:#141b33;border:1px solid #26315c;border-radius:16px;padding:16px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+button{padding:12px 18px;border-radius:10px;border:0;background:#2563eb;color:white;font-size:16px;margin:8px 8px 0 0}
+.muted{color:#93a0c2}
+</style></head><body>
+<h1>📈 Yahoo Finance Live</h1>
+<p class="sub"><a href="/dashboard">← Dashboard</a> · Ton startet stumm, Untertitel wenn verfügbar</p>
+<div class="layout">
+<div class="card">
+<iframe id="player" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCEAZeUIeJs0IjQiqTCdVSIg&autoplay=1&mute=1&cc_load_policy=1&cc_lang_pref=de&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div>
+<button onclick="setMute(0)">🔊 Ton an</button>
+<button onclick="setMute(1)">🔇 Stumm</button>
+</div>
+<p class="muted">Ehrlich: Ad-Block im YouTube-Embed geht nicht zuverlässig. YouTube zeigt Werbung, wenn der Kanal sie schaltet. Kein Umgehen von Werbung eingebaut.</p>
+</div>
+<div class="card">
+<h2>🤖 Marktzusammenfassung</h2>
+<div id="summary"><p class="muted">Noch keine Zusammenfassung. Muse schreibt sie alle 24 Stunden.</p></div>
+</div>
+</div>
+<script>
+function setMute(m){
+  const f=document.getElementById('player');
+  f.src=`https://www.youtube-nocookie.com/embed/live_stream?channel=UCEAZeUIeJs0IjQiqTCdVSIg&autoplay=1&mute=${m}&cc_load_policy=1&cc_lang_pref=de&rel=0`;
+}
+async function loadSummary(){
+  try{
+    const d=await(await fetch('/api/finance-summary')).json();
+    if(d.text)document.getElementById('summary').innerHTML=`<p class="muted">${d.date||''}</p><p>${d.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`;
+  }catch(e){}
+}
+loadSummary();setInterval(loadSummary,3600000);
+</script></body></html>
