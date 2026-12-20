@@ -145,6 +145,10 @@ class H(BaseHTTPRequestHandler):
             if not valid_invite(token):
                 return self.send_json({"ok": False, "error": "Token ungueltig oder abgelaufen"})
             return self.send_json({"ok": True, "event": {k: EVENT[k] for k in ("active", "kind", "round", "rounds", "messages")}})
+        if self.path == "/finance":
+            return self.send_file("finance.html")
+        if self.path == "/api/finance-summary":
+            return self.send_json(load_json("finance-summary.json", {}))
         if self.path == "/trains":
             return self.send_file("trains.html")
         if self.path == "/event":
