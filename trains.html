@@ -1,0 +1,40 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abfahrten Hanau West</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,sans-serif;padding:18px}
+h1{font-size:30px;margin:0}.sub{color:#93a0c2;margin:4px 0 16px}a{color:#93c5fd}
+.row{display:flex;gap:14px;align-items:center;background:#141b33;border:1px solid #26315c;border-radius:14px;padding:14px;margin-bottom:10px}
+.time{font-size:30px;font-weight:800;min-width:110px}.line{font-weight:700;font-size:20px}
+.dest{color:#c7d2fe}.muted{color:#93a0c2}.late{color:#f87171;font-weight:800}.ok{color:#4ade80}
+.cancelled{opacity:.55;text-decoration:line-through}.remark{color:#fbbf24;font-size:14px}
+</style></head><body>
+<h1>🚆 Abfahrten Hanau West</h1>
+<p class="sub"><a href="/dashboard">← Dashboard</a> · <span id="updated">lade…</span> · Quelle: v6.db.transport.rest</p>
+<div id="list"><p class="muted">Lade Abfahrten…</p></div>
+<script>
+async function load(){
+  try{
+    const loc=await(await fetch('https://v6.db.transport.rest/locations?poi=false&addresses=false&query='+encodeURIComponent('Hanau West')+'&results=1')).json();
+    const id=loc[0].id;
+    const data=await(await fetch(`https://v6.db.transport.rest/stops/${id}/departures?duration=120&results=20&remarks=true`)).json();
+    const deps=data.departures||data;
+    document.getElementById('updated').textContent='Stand '+new Date().toLocaleTimeString('de-DE');
+    document.getElementById('list').innerHTML=deps.map(d=>{
+      const planned=new Date(d.plannedWhen||d.when);
+      const delay=d.delay?Math.round(d.delay/60):0;
+      const remarks=(d.remarks||[]).map(r=>r.text||r.summary||'').filter(Boolean).join(' · ');
+      return `<div class="row ${d.cancelled?'cancelled':''}">
+        <div class="time">${planned.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</div>
+        <div style="flex:1"><div class="line">${d.line?.name||''} <span class="dest">→ ${d.direction||''}</span></div>
+        <div class="muted">Gleis ${d.platform||d.plannedPlatform||'?'}${d.cancelled?' · fällt aus':''}</div>
+        ${remarks?`<div class="remark">⚠️ ${remarks}</div>`:''}</div>
+        <div class="${delay>0?'late':'ok'}">${d.cancelled?'✕':delay>0?'+'+delay+' min':'pünktlich'}</div>
+      </div>`;
+    }).join('')||'<p class="muted">Keine Abfahrten.</p>';
+  }catch(e){
+    document.getElementById('list').innerHTML='<p class="muted">Abfahrten gerade nicht erreichbar. Automatischer Retry in 60 Sekunden.</p>';
+  }
+}
+load();setInterval(load,60000);
+</script></body></html>
