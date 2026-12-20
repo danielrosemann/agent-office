@@ -2,11 +2,11 @@
 <title>Agenten-Büro</title><style>
 body{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}header{padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 h1{font-size:20px;margin:0}.badge{background:#1e293b;padding:6px 10px;border-radius:8px}
-#office{position:relative;height:62vh;margin:0 20px;background:linear-gradient(#1e293b,#0b1220);border:2px solid #334155;border-radius:16px;overflow:hidden}
+#office{position:relative;height:70vh;margin:0 20px;background:linear-gradient(#1e293b,#0b1220);border:2px solid #334155;border-radius:16px;overflow:hidden}
 .room{position:absolute;border:1px dashed #475569;border-radius:12px;padding:8px;font-size:12px;color:#94a3b8}
-.agent{position:absolute;width:120px;text-align:center;transition:all 1s;cursor:pointer}
+.agent{position:absolute;width:150px;transform:translateX(-50%);text-align:center;transition:all 1s;cursor:pointer}
 .avatar{width:54px;height:54px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:26px;border:3px solid}
-.bubble{background:#fff;color:#111;border-radius:10px;padding:6px;font-size:11px;min-height:28px;margin-bottom:6px}
+.bubble{background:#fff;color:#111;border-radius:10px;padding:6px;font-size:11px;min-height:28px;max-height:74px;overflow:hidden;margin-bottom:6px;word-break:break-word}
 .desk{font-size:28px}button{background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
 #log{margin:16px 20px;background:#111827;border-radius:12px;padding:12px;height:24vh;overflow:auto;font-size:13px}
 input,select{padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff}
@@ -24,9 +24,9 @@ input,select{padding:8px;border-radius:8px;border:1px solid #334155;background:#
 <div id="log"></div>
 <script>
 const icons={working:'💻',coffee:'☕',meeting:'🤝',boss:'👔',sleeping:'😴',event:'🎉'};
-const pos={working:a=>[a.x,a.y],coffee:a=>[82,18],meeting:a=>[44+ (a.x/10),18],boss:a=>[12,18],sleeping:a=>[a.x,78],event:a=>[30+(a.x/2),40]};
+const pos={working:a=>[a.x,52],coffee:a=>[82,18],meeting:a=>[44+ (a.x/10),18],boss:a=>[12,18],sleeping:a=>[a.x,52],event:a=>[30+(a.x/2),40]};
 async function load(){const s=await(await fetch('/api/state')).json();
- document.getElementById('budget').textContent='Budget: '+(Object.values(s.agents).reduce((x,a)=>x+a.spent_usd,0)*0.86).toFixed(3)+' € / 5 €';
+ document.getElementById('budget').textContent='Budget: '+(Object.values(s.agents).reduce((x,a)=>x+a.spent_usd,0)*0.86).toFixed(3)+' € / 1 €';
  const sel=document.getElementById('who'); if(!sel.options.length) Object.values(s.agents).forEach(a=>sel.add(new Option(a.name,a.id)));
  document.getElementById('agents').innerHTML=Object.values(s.agents).map(a=>{const[x,y]=pos[a.status](a);return `
  <div class="agent" style="left:${x}%;top:${y}%" onclick="callAgent('${a.id}')" title="In mein Büro rufen">
