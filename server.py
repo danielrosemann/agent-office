@@ -11,6 +11,14 @@ AGENTS = [
  dict(id="mistral", name="Mistral (EU)", model="mistralai/mistral-small-24b-instruct-2501", price_in=0.05, price_out=0.08, cache=0.005, color="#f59e0b", x=74, y=62),
 ]
 BUDGET_EUR_MONTH = float(os.environ.get("BUDGET_EUR_MONTH", "1")); USD_EUR = 0.86
+BUDGET_FILE = Path(os.environ.get("BUDGET_FILE", ROOT/"budget.json"))
+def load_budget():
+    try: d = json.loads(BUDGET_FILE.read_text())
+    except Exception: return {}
+    return d.get("agents", {}) if d.get("month") == time.strftime("%Y-%m") else {}
+def save_budget():
+    data = {"month": time.strftime("%Y-%m"), "agents": {aid: {"spent_usd": a["spent_usd"], "ticks": a["ticks"]} for aid, a in state["agents"].items()}}
+    tmp = BUDGET_FILE.with_suffix(".tmp"); tmp.write_text(json.dumps(data)); tmp.replace(BUDGET_FILE)
 INVITES = load_invites = lambda: load_json("invites.json", [])
 def valid_invite(token):
     now = time.time()
@@ -30,7 +38,8 @@ def event_thread(kind, speech):
             time.sleep(20)
     EVENT["active"] = False
     EVENT["messages"].append({"t": time.strftime("%H:%M"), "author": "System", "text": "Event beendet. Alle zurueck an die Arbeit."})
-state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=0.0, ticks=0, bubble="") for a in AGENTS}}
+_saved = load_budget()
+state = {"boss_present": False, "events": [], "agents": {a["id"]: dict(a, status="working", task="Bereit", spent_usd=float(_saved.get(a["id"], {}).get("spent_usd", 0.0)), ticks=int(_saved.get(a["id"], {}).get("ticks", 0)), bubble="") for a in AGENTS}}
 lock = threading.Lock()
 def log(agent, kind, text):
     with lock:
@@ -55,7 +64,7 @@ def call_model(agent, prompt):
         return call_cli(agent, prompt)
     key = os.environ.get(agent["id"].upper()+"_API_KEY") or os.environ.get("OPENROUTER_API_KEY"); base = os.environ.get(agent["id"].upper()+"_BASE_URL", "https://openrouter.ai/api/v1"); model = os.environ.get(agent["id"].upper()+"_MODEL", agent["model"])
     if not key or not base:
-        return random.choice(["Arbeite an der Aufgabe weiter.","Kurzer Check: alles im Plan.","Ich dokumentiere meinen Fortschritt.","Brauche gleich ein Meeting dazu."]), 1000, 3000, 120
+        return random.choice(["Arbeite an der Aufgabe weiter.","Kurzer Check: alles im Plan.","Ich dokumentiere meinen Fortschritt.","Brauche gleich ein Meeting dazu."]), 0, 0, 0
     body = json.dumps({"model": model, "messages":[{"role":"system","content":f"Du bist {agent['name']}, Mitarbeiter in Daniels virtuellem Buero. Antworte kurz auf Deutsch, max 2 Saetze."},{"role":"user","content":prompt}], "max_tokens":300}).encode()
     req = urllib.request.Request(base.rstrip("/")+"/chat/completions", data=body, headers={"Authorization":"Bearer "+key, "Content-Type":"application/json"})
     with urllib.request.urlopen(req, timeout=60) as r: d = json.load(r)
@@ -68,7 +77,7 @@ def tick(agent_id, kind="work", prompt="Was ist dein naechster Schritt bei deine
     try: text, tin, tcache, tout = call_model(a, prompt)
     except Exception as e: text, tin, tcache, tout = f"API-Fehler: {e}", 0, 0, 0
     cost = (tin*a["price_in"] + tcache*a["cache"] + tout*a["price_out"]) / 1e6
-    a["spent_usd"] += cost; a["ticks"] += 1; a["bubble"] = text[:160]
+    a["spent_usd"] += cost; a["ticks"] += 1; a["bubble"] = text[:160]; save_budget()
     a["status"] = {"work":"working","coffee":"coffee","meeting":"meeting","boss":"boss","event":"event"}[kind]
     ws = ROOT/"workspaces"/agent_id; ws.mkdir(parents=True, exist_ok=True)
     (ws/"log.md").open("a").write(f"- {time.strftime('%F %T')} [{kind}] {text}\n")
