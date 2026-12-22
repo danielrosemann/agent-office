@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web-Apps</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff;margin:0;padding:20px}
+  h1{font-size:28px;margin:0 0 4px}
+  .muted{color:#9aa7c7;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .card{background:#151c36;border:1px solid #26315c;border-radius:16px;padding:16px}
+  .card h2{margin:0 0 6px;font-size:20px}
+  .card p{color:#b9c4e2;margin:0 0 12px;font-size:14px;line-height:1.45}
+  .tag{display:inline-block;background:#1e2a52;color:#9fd0ff;border-radius:999px;padding:2px 10px;font-size:12px;margin-bottom:10px}
+  .links{display:flex;flex-wrap:wrap;gap:8px}
+  a.btn{background:#2563eb;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 14px}
+  a.btn.alt{background:#334155}
+  a.back{color:#9fd0ff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="/dashboard">← Dashboard</a>
+<h1>🌐 Unsere Web-Apps</h1>
+<div class="muted">Alle Projekte auf einen Blick. Tippen öffnet die App, wo sie erreichbar ist.</div>
+<div class="grid" id="grid"></div>
+<script>
+const APPS = [
+  {name:'Stranded Horizons', tag:'Spiel · Hanau', desc:'Wave-Survival in ganz Hanau: HSB-Busse mit echtem Takt und RMV-Preisen, Heat-Sterne, Nacht-Lighting.', links:[
+    ['▶ Hanau 3D','https://stranded-horizons.vercel.app/game.html?city=hanau&renderer=3d'],
+    ['Hanau 2D','https://stranded-horizons.vercel.app/game.html?city=hanau'],
+    ['Stadt-Seed','https://stranded-horizons.vercel.app/game.html']]},
+  {name:'infra-pilot', tag:'Flaggschiff', desc:'Docker-native Control Plane für die VPS-Flotte. Basis der geplanten IT-Firma.', links:[['Repo','https://github.com/danielrosemann/infra-pilot']]},
+  {name:'d5', tag:'Super-App', desc:'Monorepo, das alle Projekte vereint. Shared State: Identity, Inbox, Notifications, Search.', links:[['Repo','https://github.com/danielrosemann/d5']]},
+  {name:'Agent Office', tag:'Dieses Dashboard', desc:'Virtuelles Büro: 3 Worker, Budget 1 €/Monat, Standup, Züge, Finance, Geräte.', links:[['Büro','/'],['Züge','/trains'],['Finance','/finance'],['Geräte','/devices']]},
+  {name:'AI Chat WebUI', tag:'KI', desc:'Ollama-Chat-UI mit Self-Hosted Supabase.', links:[['Repo','https://github.com/danielrosemann/ai-chat-webui']]},
+  {name:'ed-docs', tag:'Editor', desc:'Offline-first Markdown-Editor.', links:[['Repo','https://github.com/danielrosemann/ed-docs']]},
+  {name:'Forum for Nerds', tag:'Community', desc:'Next.js + Prisma Forum.', links:[['Repo','https://github.com/danielrosemann/forum-for-nerds']]},
+  {name:'ForgeCMS', tag:'CMS', desc:'Flask + MariaDB CMS.', links:[['Repo','https://github.com/danielrosemann/forgecms']]},
+  {name:'Cooperating Screen', tag:'Flutter + WebRTC', desc:'Bildschirm teilen und zusammenarbeiten, Idee von der Nordee-Reise.', links:[['Repo','https://github.com/danielrosemann/cooperating-screen']]},
+  {name:'Telemetry SDK', tag:'SDK', desc:'Opt-in Telemetrie für alle Projekte, Collector noch nicht deployed.', links:[['Repo','https://github.com/danielrosemann/telemetry-sdk']]}
+];
+document.getElementById('grid').innerHTML = APPS.map(app => `
+  <div class="card">
+    <span class="tag">${app.tag}</span>
+    <h2>${app.name}</h2>
+    <p>${app.desc}</p>
+    <div class="links">${app.links.map(([label,url],i) =>
+      `<a class="btn${i?' alt':''}" href="${url}">${label}</a>`).join('')}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>
