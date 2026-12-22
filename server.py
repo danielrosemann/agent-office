@@ -158,6 +158,8 @@ class H(BaseHTTPRequestHandler):
             return self.send_file("finance.html")
         if self.path == "/api/finance-summary":
             return self.send_json(load_json("finance-summary.json", {}))
+        if self.path == "/apps":
+            return self.send_file("apps.html")
         if self.path == "/devices":
             return self.send_file("devices.html")
         if self.path == "/trains":
