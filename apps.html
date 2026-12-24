@@ -5,18 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Web-Apps</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff;margin:0;padding:20px}
-  h1{font-size:28px;margin:0 0 4px}
-  .muted{color:#9aa7c7;margin-bottom:18px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-  .card{background:#151c36;border:1px solid #26315c;border-radius:16px;padding:16px}
-  .card h2{margin:0 0 6px;font-size:20px}
-  .card p{color:#b9c4e2;margin:0 0 12px;font-size:14px;line-height:1.45}
-  .tag{display:inline-block;background:#1e2a52;color:#9fd0ff;border-radius:999px;padding:2px 10px;font-size:12px;margin-bottom:10px}
-  .links{display:flex;flex-wrap:wrap;gap:8px}
-  a.btn{background:#2563eb;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 14px}
-  a.btn.alt{background:#334155}
-  a.back{color:#9fd0ff;text-decoration:none;font-weight:700}
+  /* d5-design tokens v0.1 (inline pilot) */
+  :root{--d5-space-2:8px;--d5-space-3:16px;--d5-space-4:24px;--d5-radius:8px;--d5-radius-lg:12px;
+    --d5-bg:#0f1115;--d5-surface:#171a21;--d5-surface-2:#1e222c;--d5-text:#e8eaed;--d5-muted:#9aa3b2;
+    --d5-border:#2a2f3a;--d5-accent:#4f8cff;--d5-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{font-family:var(--d5-font);background:var(--d5-bg);color:var(--d5-text);margin:0;padding:var(--d5-space-4)}
+  h1{font-size:28px;margin:0 0 var(--d5-space-2)}
+  .muted{color:var(--d5-muted);margin-bottom:var(--d5-space-3)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--d5-space-3)}
+  .card{background:var(--d5-surface);border:1px solid var(--d5-border);border-radius:var(--d5-radius-lg);padding:var(--d5-space-3)}
+  .card h2{margin:0 0 var(--d5-space-2);font-size:20px}
+  .card p{color:var(--d5-muted);margin:0 0 var(--d5-space-3);font-size:14px;line-height:1.45}
+  .tag{display:inline-block;background:var(--d5-surface-2);color:var(--d5-muted);border-radius:999px;padding:2px var(--d5-space-2);font-size:13px;margin-bottom:var(--d5-space-2)}
+  .links{display:flex;flex-wrap:wrap;gap:var(--d5-space-2)}
+  a.btn{background:var(--d5-accent);color:#fff;text-decoration:none;font-weight:600;border-radius:var(--d5-radius);padding:var(--d5-space-2) var(--d5-space-3)}
+  a.btn.alt{background:var(--d5-surface-2);color:var(--d5-text);border:1px solid var(--d5-border)}
+  a.back{color:var(--d5-accent);text-decoration:none;font-weight:600}
 </style>
 </head>
 <body>
