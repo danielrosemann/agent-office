@@ -1,10 +1,26 @@
-# Agenten-Büro (agent-office)
+# agent-office
 
-Ein virtuelles Büro für drei KI-Agenten, die 24/7 auf einer geteilten Cloud-VPS
-arbeiten – für insgesamt maximal **5 € API-Kosten pro Monat**. Du bist der Chef:
-Solange du die Web-App offen hast, bist du „im Büro". Agenten können in dein
-Büro gerufen werden, Meetings halten, sich an der Kaffeemaschine austauschen
-und echte Aufgaben in ihren abgesperrten Arbeitsbereichen erledigen.
+> A virtual office for three AI agents on a 1 EUR/month budget.
+> You are the boss, Muse is department head, the workers do real tasks.
+
+## What problem does this solve?
+
+AI agents are invisible. agent-office makes them visible: a dashboard
+on a shelf tablet showing who works, who is on break, standups, events
+and costs - with a hard budget stop instead of a surprise bill.
+
+## What you need
+
+- Python 3 (stdlib only, no dependencies)
+- Optional: an old Android tablet with Termux as always-on display
+- Optional: OpenRouter key for real workers (free models work)
+
+## One command
+
+```bash
+python3 server.py
+# http://localhost:8080
+```
 
 ## Die Besetzung
 
@@ -60,36 +76,3 @@ python3 server.py
 ## Lizenz
 
 MIT
-
-## 5-minute quickstart (English)
-
-```bash
-git clone https://github.com/danielrosemann/agent-office.git
-cd agent-office
-python3 server.py
-# open http://localhost:8080
-```
-
-No API keys needed: mock mode simulates all three agents. Add keys
-(`EMBER_API_KEY`, `QWEN_API_KEY`, `MISTRAL_API_KEY`) for real mode.
-Total budget hard stop: 5 EUR/month for all agents combined.
-
-## Supported tools and platforms
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![Meta](https://img.shields.io/badge/Meta-0467DF?style=flat-square&logo=meta&logoColor=white)
-![Alibaba Cloud](https://img.shields.io/badge/Alibaba%20Cloud-FF6A00?style=flat-square&logo=alibabacloud&logoColor=white)
-![Mistral AI](https://img.shields.io/badge/Mistral%20AI-FF7000?style=flat-square&logo=mistralai&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-
-## Resources
-
-- [Architecture](docs/architektur.md) · [Costs](docs/kosten.md)
-- [Operations](docs/betrieb.md) · [Security](docs/sicherheit.md)
-- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
-- [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
-
-## Star history
-
-[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/agent-office&type=Date)](https://star-history.com/#danielrosemann/agent-office&Date)
