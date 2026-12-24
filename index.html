@@ -10,7 +10,11 @@ h1{font-size:20px;margin:0}.badge{background:#1e293b;padding:6px 10px;border-rad
 .desk{font-size:28px}button{background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
 #log{margin:16px 20px;background:#111827;border-radius:12px;padding:12px;height:24vh;overflow:auto;font-size:13px}
 input,select{padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff}
-</style></head><body>
+</style><style>/* d5-dsgn tokens v0.1 */
+:root{--d5-bg:#0f1115;--d5-surface:#171a21;--d5-text:#e8eaed;--d5-muted:#9aa3b2;--d5-border:#2a2f3a;--d5-accent:#4f8cff}
+body{background:var(--d5-bg)!important;color:var(--d5-text)!important}
+</style>
+</head><body>
 <header><h1>🏢 Agenten-Büro</h1><a href="/dashboard" style="color:#93c5fd">📊 Dashboard</a><span class="badge" id="boss">👔 Chef: im Büro</span><span class="badge" id="budget"></span>
 <button onclick="meeting()">Meeting einberufen</button> <a href="/event"><button>🎉 Firmenevent</button></a>
 <select id="who"></select><input id="task" placeholder="Aufgabe für Agent…" size="32"><button onclick="assign()">Zuweisen</button></header>
