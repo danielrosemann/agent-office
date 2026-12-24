@@ -1,18 +1,28 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agenten-Büro</title><style>
-body{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}header{padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-h1{font-size:20px;margin:0}.badge{background:#1e293b;padding:6px 10px;border-radius:8px}
-#office{position:relative;height:70vh;margin:0 20px;background:linear-gradient(#1e293b,#0b1220);border:2px solid #334155;border-radius:16px;overflow:hidden}
-.room{position:absolute;border:1px dashed #475569;border-radius:12px;padding:8px;font-size:12px;color:#94a3b8}
-.agent{position:absolute;width:150px;transform:translateX(-50%);text-align:center;transition:all 1s;cursor:pointer}
-.avatar{width:54px;height:54px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:26px;border:3px solid}
-.bubble{background:#fff;color:#111;border-radius:10px;padding:6px;font-size:11px;min-height:28px;max-height:74px;overflow:hidden;margin-bottom:6px;word-break:break-word}
-.desk{font-size:28px}button{background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
-#log{margin:16px 20px;background:#111827;border-radius:12px;padding:12px;height:24vh;overflow:auto;font-size:13px}
-input,select{padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff}
-</style><style>/* d5-dsgn tokens v0.1 */
-:root{--d5-bg:#0f1115;--d5-surface:#171a21;--d5-text:#e8eaed;--d5-muted:#9aa3b2;--d5-border:#2a2f3a;--d5-accent:#4f8cff}
-body{background:var(--d5-bg)!important;color:var(--d5-text)!important}
+*{box-sizing:border-box}
+:root{--d5-bg:#0f1115;--d5-surface:#171a21;--d5-surface-2:#1e222c;--d5-text:#e8eaed;--d5-muted:#9aa3b2;--d5-border:#2a2f3a;--d5-accent:#4f8cff;--d5-ok:#3fb68b;--d5-warn:#e0a23c}
+body{margin:0;background:var(--d5-bg);color:var(--d5-text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+h1{font-size:28px;margin:0}.sub{color:var(--d5-muted);margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--d5-surface);border:1px solid var(--d5-border);border-radius:12px;padding:16px}
+.card h2{margin:0 0 8px;font-size:20px}.big{font-size:32px;font-weight:700}
+.ok{color:var(--d5-ok)}.warn{color:var(--d5-warn)}.ice{color:var(--d5-accent)}.muted{color:var(--d5-muted)}
+ul{margin:0;padding-left:18px;line-height:1.55}.clock{float:right;text-align:right}
+a{color:var(--d5-accent)}button{background:var(--d5-accent);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+input{background:var(--d5-surface-2);color:var(--d5-text);border:1px solid var(--d5-border);border-radius:8px;padding:8px}
+</style><style>
+*{box-sizing:border-box}
+:root{--d5-bg:#0f1115;--d5-surface:#171a21;--d5-surface-2:#1e222c;--d5-text:#e8eaed;--d5-muted:#9aa3b2;--d5-border:#2a2f3a;--d5-accent:#4f8cff;--d5-ok:#3fb68b;--d5-warn:#e0a23c}
+body{margin:0;background:var(--d5-bg);color:var(--d5-text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+h1{font-size:28px;margin:0}.sub{color:var(--d5-muted);margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--d5-surface);border:1px solid var(--d5-border);border-radius:12px;padding:16px}
+.card h2{margin:0 0 8px;font-size:20px}.big{font-size:32px;font-weight:700}
+.ok{color:var(--d5-ok)}.warn{color:var(--d5-warn)}.ice{color:var(--d5-accent)}.muted{color:var(--d5-muted)}
+ul{margin:0;padding-left:18px;line-height:1.55}.clock{float:right;text-align:right}
+a{color:var(--d5-accent)}button{background:var(--d5-accent);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+input{background:var(--d5-surface-2);color:var(--d5-text);border:1px solid var(--d5-border);border-radius:8px;padding:8px}
 </style>
 </head><body>
 <header><h1>🏢 Agenten-Büro</h1><a href="/dashboard" style="color:#93c5fd">📊 Dashboard</a><span class="badge" id="boss">👔 Chef: im Büro</span><span class="badge" id="budget"></span>
