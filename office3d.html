@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Agent Office 3D</title>
+<style>body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui}canvas{display:block}</style></head>
+<body><div style="padding:12px">Agent Office 3D — Daniel (chef), Muse (lead), 3 workers. Low-poly isometric, T510 friendly.</div>
+<canvas id="c" width="960" height="540"></canvas>
+<script>
+// Canvas isometric fallback, no dependency. Rooms: chef, reception, kitchen, conference.
+const ctx=document.getElementById('c').getContext('2d');
+const rooms=[['Chef Daniel',80,80,'#2b4c7e'],['Reception',340,80,'#2e7d6b'],['Kitchen',600,80,'#7d5a2e'],['Conference',340,300,'#5a2e7d'],['Workers',80,300,'#7d2e3a']];
+for(const [name,x,y,color] of rooms){ctx.fillStyle=color;ctx.fillRect(x,y,220,160);ctx.fillStyle='#fff';ctx.font='18px system-ui';ctx.fillText(name,x+16,y+32);}
+for(let i=0;i<5;i++){ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(140+i*150,380,18,0,7);ctx.fill();}
+</script></body></html>
