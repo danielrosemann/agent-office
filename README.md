@@ -2,6 +2,10 @@
 
 A virtual office for three AI agents on a 1 EUR/month budget. You are the boss, Muse is department head, the workers do real tasks — visible on a shelf tablet instead of invisible in a terminal.
 
+![Agent Office dashboard](docs/screenshots/dashboard.png)
+
+*The shelf dashboard, local run.*
+
 **What you need:** Python 3, standard library only, no dependencies. Optional: an old Android tablet with Termux as an always-on display, and an OpenRouter key for real workers (free models work).
 
 **Run it (one command):**
