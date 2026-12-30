@@ -68,12 +68,12 @@ document.getElementById('agentlist').innerHTML=a.map(x=>`<li><b style="color:${x
 agents();setInterval(agents,30000);
 
 async function standup(){try{const d=await(await fetch('/api/standup')).json();document.getElementById('sdate').textContent=d.date;
-document.getElementById('standup').innerHTML=d.messages.length?d.messages.map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`).join(''):'<p class="muted">Noch kein Standup heute. Muse eröffnet um 8:30.</p>';}catch(e){}}
+document.getElementById('standup').innerHTML=d.messages.length?d.messages.map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`).join(''):'<p class="muted">Noch kein Standup heute. Muse eröffnet um 8:30.</p>';}catch(e){document.getElementById('standup').innerHTML='<p class="warn">Standup nicht erreichbar – Anzeige evtl. veraltet.</p>';}}
 async function sendStandup(){const i=document.getElementById('sinput');if(!i.value.trim())return;
 await fetch('/api/standup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'Daniel',text:i.value})});i.value='';standup();}
 standup();setInterval(standup,30000);
 async function messages(){try{const d=await(await fetch('/api/messages')).json();
-document.getElementById('messages').innerHTML=d.messages.length?d.messages.slice(-20).map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;')}</p>`).join(''):'<p class="muted">Keine Nachrichten.</p>';}catch(e){}}
+document.getElementById('messages').innerHTML=d.messages.length?d.messages.slice(-20).map(m=>`<p><b>${m.t} ${m.author}:</b> ${m.text.replace(/</g,'&lt;')}</p>`).join(''):'<p class="muted">Keine Nachrichten.</p>';}catch(e){document.getElementById('messages').innerHTML='<p class="warn">Nachrichten nicht erreichbar – Anzeige evtl. veraltet.</p>';}}
 async function sendMessage(){const i=document.getElementById('minput');if(!i.value.trim())return;
 await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'Daniel',text:i.value})});i.value='';messages();}
 document.getElementById('minput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage();});
@@ -81,13 +81,13 @@ async function approvals(){if(document.activeElement&&document.activeElement.id.
 document.getElementById('approvals').innerHTML=pend.length?pend.map(a=>`<p><b>${a.title.replace(/</g,'&lt;')}</b><br><span class="muted">${a.detail.replace(/</g,'&lt;')}</span><br>
 <button onclick="decide(${a.id},'approve')" style="padding:10px 16px;margin:6px 6px 0 0;border-radius:10px;border:0;background:#16a34a;color:white;font-size:15px">✅ Freigeben</button>
 <button onclick="decide(${a.id},'reject')" style="padding:10px 16px;margin-top:6px;border-radius:10px;border:0;background:#dc2626;color:white;font-size:15px">❌ Ablehnen</button>
-<br>${(a.options||['no','never','erst morgen']).map(o=>`<button onclick="decide(${a.id},'reject','${o.replace(/'/g,'')}')" style="padding:10px 14px;margin:8px 6px 0 0;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#e8ecf8;font-size:15px">${o}</button>`).join('')}</p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){}}
+<br>${(a.options||['no','never','erst morgen']).map(o=>`<button onclick="decide(${a.id},'reject','${o.replace(/'/g,'')}')" style="padding:10px 14px;margin:8px 6px 0 0;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#e8ecf8;font-size:15px">${o}</button>`).join('')}</p>`).join(''):'<p class="muted">Keine offenen Freigaben.</p>';}catch(e){document.getElementById('approvals').innerHTML='<p class="warn">Freigaben nicht erreichbar – bitte nicht als „keine offen“ lesen.</p>';}}
 async function decide(id,action,answer=''){await fetch('/api/approvals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,answer})});approvals();}
 messages();approvals();setInterval(()=>{messages();approvals();},30000);
 async function rss(){try{const d=await(await fetch('/api/rss')).json();
 document.getElementById('rsscount').textContent=d.items.length+' Einträge aus 10 Feeds';
 document.getElementById('rsssummary').innerHTML=d.summary?`<p><b>🤖 Zusammenfassung von Muse (${d.summary_date}):</b><br>${d.summary.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>`:'<p class="muted">Noch keine Zusammenfassung. Muse schreibt sie morgens im Standup-Lauf.</p>';
-document.getElementById('rsslist').innerHTML=d.items.map(i=>`<p><span class="muted">${i.source}</span><br><a href="${i.link}" target="_blank">${i.title.replace(/</g,'&lt;')}</a></p>`).join('');}catch(e){}}
+document.getElementById('rsslist').innerHTML=d.items.map(i=>`<p><span class="muted">${i.source}</span><br><a href="${i.link}" target="_blank">${i.title.replace(/</g,'&lt;')}</a></p>`).join('');}catch(e){document.getElementById('rsslist').innerHTML='<p class="warn">RSS nicht erreichbar – Anzeige evtl. veraltet.</p>';}}
 rss();setInterval(rss,1800000);
 const WORKERS=["Cohere R7B","Qwen4 35B","Mistral Small 24B"];
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-first)/86400000-3+((first.getUTCDay()+6)%7))/7);}
