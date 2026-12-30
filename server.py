@@ -83,16 +83,22 @@ def tick(agent_id, kind="work", prompt="Was ist dein naechster Schritt bei deine
     (ws/"log.md").open("a").write(f"- {time.strftime('%F %T')} [{kind}] {text}\n")
     log(agent_id, kind, text)
 def scheduler():
+    done_slots = set()
     while True:
         time.sleep(600)  # work tick every 10 min
         hour = int(time.strftime("%H"))
+        day = time.strftime("%Y-%m-%d")
         for aid in state["agents"]:
             if hour < 6 or hour >= 23: continue  # night: hourly handled by longer sleep below
             tick(aid)
-        if hour in (10, 15):  # coffee
+        # Special slots once per day, not every 10-min iteration of that hour.
+        if hour in (10, 15) and (day, "coffee", hour) not in done_slots:
+            done_slots.add((day, "coffee", hour))
             for aid in state["agents"]: tick(aid, "coffee", "Kaffeemaschine: tausche dich kurz informell mit den Kollegen aus.")
-        if hour == 9:  # daily meeting
+        if hour == 9 and (day, "meeting") not in done_slots:
+            done_slots.add((day, "meeting"))
             for aid in state["agents"]: tick(aid, "meeting", "Morgen-Meeting: Status und Plan fuer heute in 2 Saetzen.")
+        done_slots = {s for s in done_slots if s[0] == day}
 RSS_CACHE = {"t": 0, "items": []}
 def fetch_rss():
     if RSS_CACHE["t"] and time.time() - RSS_CACHE["t"] < 1800:
