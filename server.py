@@ -95,7 +95,7 @@ def scheduler():
             for aid in state["agents"]: tick(aid, "meeting", "Morgen-Meeting: Status und Plan fuer heute in 2 Saetzen.")
 RSS_CACHE = {"t": 0, "items": []}
 def fetch_rss():
-    if time.time() - RSS_CACHE["t"] < 1800 and RSS_CACHE["items"]:
+    if RSS_CACHE["t"] and time.time() - RSS_CACHE["t"] < 1800:
         return RSS_CACHE["items"]
     feeds = load_json("feeds.json", {}).get("feedSources", [])
     items = []
