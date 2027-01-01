@@ -42,3 +42,8 @@ Without API keys everything runs in mock mode with simulated answers, so you can
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
+
+---
+
+Built by Daniel Rosemann near Frankfurt. Issues and PRs welcome.
+Voluntary support only, no SLAs. — Daniel
